@@ -1,5 +1,9 @@
 # GSC Alchemist｜繁體中文使用說明
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-blue)](https://agentskills.io/specification)
+[![MCP Powered](https://img.shields.io/badge/MCP-GSC%20%7C%20Fetch%20%7C%20DevTools-green)](#安裝與首次設定引導)
+
 [English](./README.md) | 繁體中文
 
 **把埋沒在 Google Search Console 裡的曝光轉成黃金流量。**
@@ -8,7 +12,13 @@
 
 本 Skill 不綁定特定技術棧，適用於各種網站架構（伺服器端渲染網站、靜態網站、SPA）、各語系與常見 Agent 平台。
 
+```bash
+npx skills add BeGoodTool/gsc-alchemist
+```
+
 ## 這個 Skill 具體幫你做什麼？
+
+> **煉金流程：** `0. MCP 設定` → `1. GSC 黃金潛力頁` → `2. SERP 與競品` → `3. 原始碼與 SEO 健檢` → `4. DevTools 實測` → `5. 28 天追蹤閉環`
 
 當你要求 Agent 優化某個網站、語系或特定頁面時，它會依序執行 **6 個階段（Step 0 → Step 5）**，而且**在未經你同意前，只做診斷與提案，絕不擅自改動程式碼**：
 
@@ -76,7 +86,7 @@
 # 從 GitHub 一鍵安裝
 npx skills add BeGoodTool/gsc-alchemist
 
-# 或從本機目錄測試安裝
+# 或從本機目錄測試安裝（若已在資料夾內可執行 `npx skills add .`）
 npx skills add ./gsc-alchemist
 ```
 

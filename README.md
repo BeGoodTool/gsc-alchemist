@@ -1,5 +1,9 @@
 # GSC Alchemist
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-blue)](https://agentskills.io/specification)
+[![MCP Powered](https://img.shields.io/badge/MCP-GSC%20%7C%20Fetch%20%7C%20DevTools-green)](#install)
+
 [English](./README.md) | [繁體中文](./README.zh-TW.md)
 
 **Turn buried GSC impressions into traffic gold.**
@@ -8,7 +12,13 @@ A portable [Agent Skills](https://agentskills.io/specification) skill by [BeGood
 
 It is framework-agnostic and works across server-rendered sites, static/SSG sites, and SPAs, as well as any locale or agent host.
 
+```bash
+npx skills add BeGoodTool/gsc-alchemist
+```
+
 ## What This Skill Does (Step by Step)
+
+> **Pipeline:** `0. MCP Setup` → `1. GSC Golden Pages` → `2. SERP & Competitors` → `3. Code & SEO Audit` → `4. DevTools Verify` → `5. 28-Day Loop`
 
 When you ask your agent to optimize a site, locale, or URL, the skill guides the agent through a structured 6-stage loop (**Step 0 → Step 5**):
 
@@ -86,7 +96,7 @@ Works across Claude Code, GitHub Copilot, Cursor, Codex, Gemini CLI, and other A
 # Install from GitHub
 npx skills add BeGoodTool/gsc-alchemist
 
-# Or test locally from a cloned copy
+# Or test locally from a cloned copy (run `npx skills add .` if already inside the folder)
 npx skills add ./gsc-alchemist
 ```
 
