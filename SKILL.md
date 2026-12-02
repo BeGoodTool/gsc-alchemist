@@ -62,17 +62,17 @@ For each selected page, query its real Search Console search terms over both the
 
 ### 2. Understand intent, Zero-Click risk, and top competitors
 
-For the highest-impression core queries, use the web-fetching integration (`fetch`) or browser inspection (`chrome-devtools`) to inspect the live search results and the **top 3 competing pages**. Record the query, locale, device/context if known, date checked, and observed result features.
+For the highest-impression core queries, use the web-fetching integration (`fetch`) or browser inspection (`chrome-devtools`) to inspect the live search results and the **top 3 competing pages**. If `fetch` is blocked by anti-bot/CAPTCHA or empty JS shells on search results, fall back to the host's built-in web search tool or `chrome-devtools`, or ask the user to provide the top 3 competitor URLs—do not loop on blocked requests. Record the query, locale, device/context if known, date checked, and observed result features.
 
 1. **Identify the Zero-Click trap:**
-   - Check whether the query triggers a built-in Google widget or instant answer (e.g., basic unit conversion, simple arithmetic, plain date/timezone lookup).
-   - **If Zero-Click is likely:** do not compete with a bare definition or plain result. Position the page around **differentiated added value**—such as quick-reference tables/charts, formulas, multi-unit side-by-side comparison, local units, or real-world workflows (e.g., business days excluding weekends, project scheduling).
-   - **If Zero-Click is unlikely** (e.g., interactive tools, scoreboards, advanced calculators, comparison apps, in-depth guides): target the core pain point, standout features, and frictionless user experience directly.
+   - Check whether the query triggers a built-in Google widget or instant answer (e.g., basic unit conversion, quick factual definitions, simple arithmetic, plain date/timezone lookup).
+   - **If Zero-Click is likely:** do not compete with a bare definition or plain result. Position the page around **differentiated added value**—such as quick-reference tables/charts, formulas, side-by-side comparisons, buyer checklists, local nuances, or real-world workflows.
+   - **If Zero-Click is unlikely** (e.g., SaaS landing pages, e-commerce product/category pages, in-depth tutorials/articles, interactive tools, comparison guides): target the core pain point, standout features, proof points, and frictionless user experience directly.
 2. **Analyze the top 3 competitors:**
    - `<title>` phrasing and core keyword placement
    - `<meta name="description">` click hooks and differentiation
    - `H1` / `H2` information architecture
-   - Value-add page sections (presets/examples, reference tables, FAQs, two-way toggles, etc.)
+   - Value-add page sections (examples, comparison tables, specs, pricing/shipping clarity, FAQs, interactive controls, etc.)
 
 Recommend genuinely useful differentiation rather than filler or mechanical competitor copying.
 
@@ -81,7 +81,7 @@ Recommend genuinely useful differentiation rather than filler or mechanical comp
 Inspect the relevant source files for the target page (templates or views, shared layout/head partials, routes or controllers, locale/resource files, and SEO/schema helpers) and use browser inspection for the rendered page when available. Produce a concrete proposal (draft first; wait for approval before editing unless implementation was explicitly requested):
 
 - **Title optimization:**
-  - Front-load the highest-impression real search term from Step 1, paired with a specific click incentive (e.g., free, no install, table/formula/instant calculation, or the page's key differentiator).
+  - Front-load the highest-impression real search term from Step 1, paired with a specific click incentive (e.g., updated year/guide, specs/pricing clarity, free/no-install utility, comparison table, or the page's key differentiator).
   - Display-truncation reference heuristics (not fixed Google ranking limits): **55–60 characters** for Latin/European languages, **28–30 characters** for CJK languages.
   - Write idiomatic copy for the target locale (no stiff machine translation) and follow the project's existing brand-suffix convention.
 - **Meta description optimization:**
@@ -90,11 +90,11 @@ Inspect the relevant source files for the target page (templates or views, share
   - Avoid boilerplate repetition: do not copy the `<title>` verbatim at the start or pad the end with generic CTAs (e.g., `"Try it free now!"`).
 - **Structured data (JSON-LD Schema):**
   - Prefer outputting valid JSON-LD in the initial HTML response (server-rendered or pre-rendered) rather than delayed client-only injection.
-  - Recommend only active types supported by the target search engine and accurate for visible page content (e.g., `WebApplication` / `SoftwareApplication` and `BreadcrumbList` for web tools, plus `WebPage` or site-appropriate types).
+  - Recommend only active types supported by the target search engine and accurate for visible page content (e.g., `Article` / `BlogPosting` for editorial content, `Product` for e-commerce, `WebApplication` / `SoftwareApplication` for SaaS and web tools, plus `BreadcrumbList` and `WebPage` as appropriate).
   - Verify `@context` (`https://schema.org`), `@type`, absolute HTTPS URLs, and field types. Never fabricate `AggregateRating`, `Review`, prices, or placeholder text. Schema.org validity alone does not guarantee rich-result eligibility.
   - Check current official documentation before citing rich-result status: Google deprecated `HowTo` rich results and restricted `FAQPage` rich results to well-known authoritative government and health sites (existing `FAQPage` markup may remain for semantic structure, but do not pitch it for Google rich snippets; `QAPage` is only for single-question pages with user-submitted answers). Avoid deprecated types (`HowTo`, `SpecialAnnouncement`, `EstimatedSalary`, `ClaimReview`, `VehicleListing`, etc.).
 - **Targeted content reinforcement (for positions 8–15):**
-  - When a page averages **position 8–15**, add a concise FAQ, quick-reference table, or practical examples below the main tool/hero section to cover high-impression long-tail queries missing from the body.
+  - When a page averages **position 8–15**, add a concise FAQ, quick-reference table, comparison summary, or practical examples below the main tool, product, or hero section to cover high-impression long-tail queries missing from the body.
   - Keep the primary above-the-fold experience clean, protect CLS, and avoid introducing template, rendering, or client-hydration regressions.
 - **Technical checks (match to the site and request):**
   - Single `<h1>`, logical `H2–H6` hierarchy without skipped levels, descriptive image `alt` and dimensions, no duplicate meta tags, no accidental `noindex`, and complete Open Graph (`og:title`, `og:description`, `og:url` matching canonical, `og:image`) and Twitter Card tags.
