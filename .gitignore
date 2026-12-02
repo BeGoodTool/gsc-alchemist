@@ -1,0 +1,20 @@
+# Credentials & secrets (never commit GSC keys or OAuth tokens)
+.env
+.env.*
+credentials.json
+*credentials*.json
+*service-account*.json
+*service_account*.json
+*client_secret*.json
+token.json
+gsc-key*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/mcp.json
+.idea/
+
+# Local test artifacts
+node_modules/
+skills-lock.json

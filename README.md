@@ -108,7 +108,18 @@ Without Search Console access, the agent cannot identify measured opportunity pa
 
 ## Use
 
-Ask your agent to audit a URL, diagnose Search Console changes, improve a localized search snippet, review canonical/hreflang/schema markup, or verify and measure an SEO change. Include the target URL, locale, goal, and whether you want recommendations or implementation.
+Ask your agent to audit a URL, find Golden Opportunity Pages, diagnose Search Console traffic drops, improve a localized search snippet, review canonical/hreflang/schema markup, or verify and measure an SEO change. Include the target property/URL, locale, goal, and whether you want recommendations only or implementation.
+
+### Example prompts
+
+1. **Find Golden Opportunity Pages across a site (diagnosis only):**
+   > Use `gsc-alchemist` on `sc-domain:example.com` to find my top Golden Opportunity Pages (high impressions, position 5–15, low CTR) over the last 90 and 28 days. Analyze the top 20 queries for the #1 opportunity page and draft improved Title and Meta Description options without editing any files yet.
+
+2. **Diagnose a sudden organic traffic drop:**
+   > Compare the last 28 days vs. the previous 28 days in Google Search Console for `https://example.com/` to identify Traffic-Declining Pages. Check whether the drop is caused by ranking loss, Zero-Click SERP features, or snippet mismatch against the top 3 competitors, and give me a prioritized action plan.
+
+3. **Optimize a localized page & verify in Chrome DevTools:**
+   > Audit `/pricing` (locale: `en-US`) for SEO, canonical/hreflang, and JSON-LD schema based on real GSC queries. After I approve the draft, apply the edits, run our local preview, and verify the rendered DOM, console, and Lighthouse SEO score with Chrome DevTools.
 
 The full workflow and reporting guidance are in [`SKILL.md`](./SKILL.md).
 

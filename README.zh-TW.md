@@ -107,11 +107,18 @@ Search Console 是找出「有實際數據支持的機會頁」與真實搜尋�
 
 ## 使用方式
 
-在 Agent 對話中描述需求，並盡量提供目標 URL、目標語系、想達成的目標，以及希望只做診斷或也要實作。例如：
+在 Agent 對話中描述需求，並盡量提供目標網站資源／URL、目標語系、想達成的目標，以及希望「只做診斷提案」或「審核後實作」。
 
-> 請檢查這個頁面的自然搜尋表現與技術 SEO，先提出優先級清單和標題／描述文案草案，暫時不要修改檔案。
+### 實際對話範例
 
-也可以要求分析 Search Console 數據、改善在地化搜尋摘要、檢查 canonical／hreflang／結構化資料，或驗證 SEO 修改並規劃成效追蹤。
+1. **撈出全站「黃金潛力頁」（純診斷、不動程式碼）：**
+   > 用 `gsc-alchemist` 幫我查 `sc-domain:example.com` 近 90 天與近 28 天的黃金潛力頁（高曝光、排名 5–15、CTR 偏低），拆解第一名頁面的前 20 大真實搜尋詞，並先給我 Title 與 Meta Description 改版草案，暫時不要改檔案。
+
+2. **診斷近期自然流量衰退頁：**
+   > 幫我比對 `https://example.com/` 近 28 天與前 28 天的 GSC 數據，找出點擊掉最多的流量衰退頁，分析是否遇到 Zero-Click 陷阱或被前 3 名競品搶走點擊，整理成優先級清單。
+
+3. **優化指定語系頁面並用 Chrome DevTools 實測驗收：**
+   > 針對 `/pricing`（語系 `zh-TW`）依真實 GSC 搜尋詞檢查 Title、Meta、Canonical、Hreflang 與 JSON-LD Schema。等我確認草案後幫我修改、啟動本機預覽，再用 Chrome DevTools 驗證渲染後的 DOM、Console 與 Lighthouse SEO。
 
 ## 使用原則與限制
 
