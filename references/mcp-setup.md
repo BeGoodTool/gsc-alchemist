@@ -24,6 +24,7 @@ Run these checks before installing or configuring MCP servers:
     ```bash
     curl -LsSf https://astral.sh/uv/install.sh | sh
     ```
+  > ⚠️ **Windows PATH pitfall:** An IDE that was already open does not pick up the updated `PATH` after installing `uv`. Restarting only the MCP servers will fail with `ENOENT` / `uvx not found`. Either **fully quit and reopen the IDE**, or set `"command"` to the absolute path of `uvx.exe` (usually `C:\\Users\\<you>\\.local\\bin\\uvx.exe`; find it with `where.exe uvx` in a new terminal).
 - **Google Chrome** (required for `chrome-devtools-mcp` live browser inspection).
 
 > Ask for the user's explicit confirmation before running package-manager installers or writing host configuration files.
@@ -62,6 +63,13 @@ If the user does not yet have a Google Search Console Service Account JSON key, 
 
 Always merge into the user's existing MCP configuration file—**never overwrite or remove unrelated MCP servers**. Replace `/ABSOLUTE/PATH/TO/service-account.json` with the user's actual key path (on Windows JSON, escape backslashes like `C:\\Users\\you\\.config\\gsc\\service-account.json` or use forward slashes `C:/Users/you/.config/gsc/service-account.json`).
 
+> ⚠️ **The top-level JSON key differs by host — using the wrong one silently loads nothing:**
+>
+> | Host | Config file | Top-level key |
+> |---|---|---|
+> | VS Code / GitHub Copilot | `.vscode/mcp.json` or user `mcp.json` | `"servers"` |
+> | Claude Code | `.mcp.json` | `"mcpServers"` |
+> | Cursor / Windsurf / Claude Desktop | `.cursor/mcp.json`, etc. | `"mcpServers"` |
 ### Option A: VS Code / GitHub Copilot (`.vscode/mcp.json` or user `mcp.json`)
 
 VS Code uses the top-level `"servers"` key:
@@ -138,6 +146,7 @@ Most other MCP hosts (Cursor, Windsurf, Claude Desktop) use the same `"mcpServer
 After writing the configuration:
 
 1. Ask the user to reload MCP servers (e.g., VS Code **MCP: List Servers → Restart**, or restart the agent session).
+   - **Windows + `uv` installed during this setup:** a server reload is not enough. Ask the user to fully quit and reopen the IDE, or use the absolute `uvx.exe` path (see the PATH pitfall in Section 1).
 2. Verify each capability:
    - **Search Console:** call `list_properties` (or equivalent) and confirm the target property appears.
    - **Web fetching:** confirm the `fetch` tool is available.
