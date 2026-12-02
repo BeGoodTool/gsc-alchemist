@@ -1,5 +1,7 @@
 # GSC Alchemist
 
+![GSC Alchemist: Turn buried GSC impressions into traffic gold](https://raw.githubusercontent.com/BeGoodTool/gsc-alchemist/assets/cover.jpg)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-blue)](https://agentskills.io/specification)
 [![MCP Powered](https://img.shields.io/badge/MCP-GSC%20%7C%20Fetch%20%7C%20DevTools-green)](#install)
@@ -23,11 +25,11 @@ npx skills add BeGoodTool/gsc-alchemist
 When you ask your agent to optimize a site, locale, or URL, the skill guides the agent through a structured 6-stage loop (**Step 0 → Step 5**):
 
 ### Step 0: First-Run Setup & MCP Readiness Check
-- Checks whether the three required MCP integrations (`gscServer`, `fetch`, `chrome-devtools`) are ready in your current session.
+- Checks whether the three required capabilities (Search Console, web fetching, browser inspection) are ready in your current session. Built-in host tools such as Claude Code `WebFetch` count, so the `fetch` MCP is only installed when needed.
 - If anything is missing—or Google Search Console is not yet authenticated—the agent loads [`references/mcp-setup.md`](./references/mcp-setup.md) and:
-  1. Checks local prerequisites (`node`/`npx`, `uv`/`uvx`, Google Chrome).
-  2. Walks you step by step through creating a Google Cloud Service Account, enabling the **Google Search Console API**, downloading the JSON key safely outside your repository, and granting it access in Google Search Console.
-  3. Asks for your approval before merging the missing MCP server entries into your host config (VS Code `.vscode/mcp.json`, Claude Code `.mcp.json`, Cursor `.cursor/mcp.json`, etc.) without overwriting existing servers.
+  1. Checks local prerequisites (`node`/`npx`, `uv`/`uvx`, Google Chrome), preferring package-manager installs (`winget`/`brew`/`pipx`) over remote install scripts.
+  2. Walks you through Search Console access: a Service Account JSON key stored outside your repository with **Restricted** (least-privilege) permission, or Desktop OAuth if your organization blocks Service Account key creation—or a manual Performance export as a last resort.
+  3. Asks for your approval before merging the missing MCP server entries—with **pinned package versions**—into your host config (VS Code `.vscode/mcp.json`, Claude Code `claude mcp add -s project|user` / `.mcp.json`, Cursor `.cursor/mcp.json`, etc.) without overwriting existing servers.
   4. Verifies connectivity (e.g., `list_properties`) after reload.
 
 ### Step 1: Google Search Console Diagnosis
@@ -35,6 +37,8 @@ When you ask your agent to optimize a site, locale, or URL, the skill guides the
 - Prioritizes two high-ROI page groups:
   - **Golden Opportunity Pages:** high impressions, average position roughly **5–15**, and lower-than-expected CTR (starting heuristic: `impressions > 3,000`, `position 5–15`, `CTR < 1.5%`, adjusted to your site's scale and SERP context).
   - **Traffic-Declining Pages:** core pages losing meaningful clicks compared to the previous 28-day window, separating ranking/CTR drops from seasonality or SERP shifts.
+- Ranks candidates by a transparent **click-gain estimate** (`impressions × (benchmark CTR − current CTR)`, with the benchmark derived from your own site's CTR at a similar position).
+- **Indexing gate:** inspects target URLs (`inspect_url_enhanced`), sitemap status, and `robots.txt` first, so pages that are not indexed, blocked, or canonicalized elsewhere get fixed before any CTR work.
 - Pulls the target page's real queries (`get_search_by_page_query`, at least the top 20 by impressions across both windows) and compares what users actually search against the current `<title>`, `<h1>`, and `<meta name="description">`.
 
 ### Step 2: Search Intent, Zero-Click Risk & Top 3 Competitors
@@ -51,6 +55,7 @@ When you ask your agent to optimize a site, locale, or URL, the skill guides the
   - **JSON-LD structured data:** prefers initial HTML output (server-rendered or pre-rendered), recommends only active search-engine-supported types matching visible content, forbids fabricated ratings/reviews, and flags deprecated/restricted types (such as deprecated `HowTo` and restricted `FAQPage` rich results).
   - **Content reinforcement for positions 8–15:** adds concise FAQs, quick-reference tables, or examples below the main above-the-fold area to cover missing high-impression long-tail queries without hurting CLS.
   - **Technical & International SEO audit:** checks single `<h1>`, heading hierarchy, image `alt`/dimensions, Open Graph & Twitter Card tags, `noindex` accidents, self-referencing `canonical`, and `hreflang` (self-reference, return tags, `x-default`, valid ISO 639-1 / ISO 3166-1 / ISO 15924 codes like `ja`/`ko`/`en-GB`/`zh-Hant`, and locale formatting).
+  - **Core Web Vitals:** reviews field data (CrUX p75 LCP / INP / CLS via PageSpeed Insights or the Search Console report) and uses lab traces only to diagnose causes.
 
 ### Step 4: Authorized Implementation, Browser Verification & Changelog
 - Only after you approve, applies minimal, convention-following edits and runs the project's existing build/run/preview commands.
@@ -82,6 +87,7 @@ Before any code is touched, the agent returns a structured report covering:
 
 - [`SKILL.md`](./SKILL.md) — Core workflow and guardrails read by the agent.
 - [`references/mcp-setup.md`](./references/mcp-setup.md) — First-run setup guide: prerequisite checks, MCP config templates (VS Code / Claude Code / Cursor), and Google Search Console Service Account key download guide.
+- [`references/audit-checklist.md`](./references/audit-checklist.md) — Detailed Step 3/4 checklist: JSON-LD schema, technical/`hreflang` checks, Core Web Vitals, and rendered-output verification.
 - [`README.md`](./README.md) — English documentation.
 - [`README.zh-TW.md`](./README.zh-TW.md) — Traditional Chinese documentation.
 - [`LICENSE`](./LICENSE) — MIT License.
@@ -112,9 +118,11 @@ Without Search Console access, the agent cannot identify measured opportunity pa
 
 | Capability | Example MCP server | Command | Used for |
 |---|---|---|---|
-| Search Console | `gscServer` / `mcp-search-console` | `uvx mcp-search-console` | Page and query metrics, search terms, and period comparisons |
-| Web fetching | `fetch` / `mcp-server-fetch` | `uvx mcp-server-fetch` | Live search-result and competitor-page review |
-| Browser inspection | `chrome-devtools` / `chrome-devtools-mcp` | `npx -y chrome-devtools-mcp@latest` | Rendered DOM, console, and Lighthouse verification |
+| Search Console | `gscServer` / `mcp-search-console` | `uvx mcp-search-console@0.4.2` | Page and query metrics, period comparisons, URL inspection, sitemap status |
+| Web fetching | Host built-in tool, or `fetch` / `mcp-server-fetch` | `uvx mcp-server-fetch@2026.11.27` | Live search-result and competitor-page review |
+| Browser inspection | `chrome-devtools` / `chrome-devtools-mcp` | `npx -y chrome-devtools-mcp@1.14.0` | Rendered DOM, console, performance trace, and Lighthouse verification |
+
+Versions are pinned on purpose; upgrade deliberately after reviewing each package's changelog.
 
 ## Use
 

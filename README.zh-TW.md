@@ -1,5 +1,7 @@
 # GSC Alchemist｜繁體中文使用說明
 
+![GSC Alchemist：把埋沒的 GSC 曝光轉成黃金流量](https://raw.githubusercontent.com/BeGoodTool/gsc-alchemist/assets/cover.jpg)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-blue)](https://agentskills.io/specification)
 [![MCP Powered](https://img.shields.io/badge/MCP-GSC%20%7C%20Fetch%20%7C%20DevTools-green)](#安裝與首次設定引導)
@@ -23,11 +25,11 @@ npx skills add BeGoodTool/gsc-alchemist
 當你要求 Agent 優化某個網站、語系或特定頁面時，它會依序執行 **6 個階段（Step 0 → Step 5）**，而且**在未經你同意前，只做診斷與提案，絕不擅自改動程式碼**：
 
 ### Step 0：首次使用檢查與 MCP 安裝引導
-- 自動偵測目前環境是否已就緒三個免費 MCP：`gscServer`（Search Console）、`fetch`（網頁擷取）、`chrome-devtools`（瀏覽器實測）。
+- 自動偵測目前環境是否已具備三項能力：Search Console、網頁擷取、瀏覽器實測。若平台已內建網頁擷取（例如 Claude Code 的 `WebFetch`），就不會另外安裝 `fetch` MCP。
 - 若缺少任何 MCP 或尚未設定 GSC 憑證，Agent 會自動讀取 [`references/mcp-setup.md`](./references/mcp-setup.md)：
-  1. 檢查本機前置工具（`node`/`npx`、`uv`/`uvx`、Google Chrome），缺少時提供安裝指令。
-  2. **一步步教你下載 GSC 金鑰**：到 Google Cloud Console 啟用 Google Search Console API → 建立 Service Account → 下載 JSON 金鑰到 repo 外的安全位置 → 把 Service Account Email 加進 GSC 權限。
-  3. 徵得你同意後，協助把缺少的 MCP 設定**合併寫入**對應平台的設定檔（VS Code `.vscode/mcp.json`、Claude Code `.mcp.json`、Cursor `.cursor/mcp.json` 等，不覆蓋既有設定）。
+  1. 檢查本機前置工具（`node`/`npx`、`uv`/`uvx`、Google Chrome），缺少時優先建議用套件管理器（`winget`／`brew`／`pipx`）安裝，而不是直接執行遠端安裝腳本。
+  2. **引導設定 GSC 存取權**：建立 Service Account、下載 JSON 金鑰到 repo 外的安全位置，並在 GSC 只授予 **Restricted（受限）** 權限（最小權限原則）；若公司組織政策禁止建立 Service Account 金鑰，改用 Desktop OAuth，最後手段是從 GSC 介面手動匯出成效報表。
+  3. 徵得你同意後，以**固定版本**把缺少的 MCP 設定**合併寫入**對應平台的設定檔（VS Code `.vscode/mcp.json`、Claude Code `claude mcp add -s project|user`／`.mcp.json`、Cursor `.cursor/mcp.json` 等，不覆蓋既有設定）。
   4. 提醒重載 MCP 並測試 `list_properties` 確認連線成功。
 
 ### Step 1：GSC 數據診斷（找出黃金潛力頁與流量衰退頁）
@@ -35,6 +37,8 @@ npx skills add BeGoodTool/gsc-alchemist
 - 優先鎖定兩大高報酬目標頁：
   - **黃金潛力頁**：高曝光、平均排名落在 **5～15 名**、但 CTR 偏低的頁面（起手門檻可參考 `impressions > 3,000`、`CTR < 1.5%`，會依網站流量規模與搜尋版面彈性調整）。
   - **流量衰退頁**：近 28 天與前 28 天相比，點擊明顯下滑的主力頁（同時區分是排名／CTR 下滑，還是季節性或版面變動）。
+- 用透明的**預估點擊增量**排序候選頁：`曝光 × (基準 CTR − 目前 CTR)`，基準 CTR 取自你網站本身在相近排名的實際 CTR。
+- **收錄檢查關卡**：先用 `inspect_url_enhanced` 檢查目標頁收錄狀態，並確認 sitemap 狀態與 `robots.txt`；若頁面未被索引、被封鎖或被歸到其他 canonical，會先處理這些根因，再談 CTR 優化。
 - 呼叫 `get_search_by_page_query` 拆解目標頁面的真實搜尋詞（近 90 天與近 28 天，至少取曝光前 20 名），比對**使用者真正搜的字**與目前 `<title>`、`<h1>`、`<meta name="description">` 之間的落差。
 
 ### Step 2：Zero-Click（零點擊）陷阱判讀與前 3 名競品分析
@@ -51,6 +55,7 @@ npx skills add BeGoodTool/gsc-alchemist
   - **JSON-LD 結構化資料**：優先於初始 HTML 回應（伺服器端渲染或靜態預渲染）輸出合法 Active Schema；嚴禁捏造評價（`AggregateRating`/`Review`）或佔位文字；並核對官方最新支援狀態（例如 `HowTo` 已棄用、`FAQPage` Rich Results 嚴格受限、`QAPage` 僅適用單一問答頁）。
   - **8～15 名頁面微補強**：若平均排名卡在 8～15 名，針對高曝光但內文未涵蓋的長尾詞，在主內容區下方補上精簡 FAQ、速查表或實用範例，維持首屏清爽與低 CLS。
 - 同步執行 **On-Page 與國際化 SEO 健檢**：單一 `<h1>`、H2–H6 不跳層、圖片 `alt` 與寬高、Open Graph／Twitter Card、無誤設 `noindex`、自指 `canonical`，以及 `hreflang`（自指、雙向回指、`x-default`、ISO 639-1／ISO 3166-1／ISO 15924 編碼如 `ja` 非 `jp`、`ko` 非 `kr`、`en-GB` 非 `en-uk`、`zh-Hant`/`zh-Hans`，以及日期／數字／貨幣在地化）。
+- **Core Web Vitals**：優先看實測數據（PageSpeed Insights 或 GSC 報表中的 CrUX 第 75 百分位 LCP／INP／CLS），實驗室追蹤只用來找原因。
 
 ### Step 4：依授權實作、瀏覽器實測與建立變更日誌
 - 只有等你審核草案並明確同意後，才以最小必要範圍修改專案檔案，並以專案既有指令啟動本機預覽或建置。
@@ -75,6 +80,7 @@ npx skills add BeGoodTool/gsc-alchemist
 
 - [`SKILL.md`](./SKILL.md)：提供 Agent 執行首次設定引導與 SEO 工作的完整操作流程。
 - [`references/mcp-setup.md`](./references/mcp-setup.md)：三個免費 MCP 的安裝設定範本（VS Code / Claude Code / Cursor）與 Google Search Console 金鑰下載教學。
+- [`references/audit-checklist.md`](./references/audit-checklist.md)：Step 3/4 的詳細檢查清單：JSON-LD Schema、技術與 `hreflang` 檢查、Core Web Vitals，以及渲染結果驗證。
 - [`README.md`](./README.md)：英文版套件介紹。
 - [`LICENSE`](./LICENSE)：MIT 授權。
 
@@ -109,9 +115,11 @@ npx skills add ./gsc-alchemist
 
 | 能力 | MCP Server 範例 | 執行指令 | 用途 |
 |---|---|---|---|
-| Search Console | `gscServer`／`mcp-search-console` | `uvx mcp-search-console` | 頁面與搜尋詞數據、期間比較 |
-| 網頁擷取 | `fetch`／`mcp-server-fetch` | `uvx mcp-server-fetch` | 即時搜尋結果與競品頁面檢視 |
-| 瀏覽器檢查 | `chrome-devtools`／`chrome-devtools-mcp` | `npx -y chrome-devtools-mcp@latest` | 渲染 DOM、Console 與 Lighthouse 驗收 |
+| Search Console | `gscServer`／`mcp-search-console` | `uvx mcp-search-console@0.4.2` | 頁面與搜尋詞數據、期間比較、URL 檢查、Sitemap 狀態 |
+| 網頁擷取 | 平台內建工具，或 `fetch`／`mcp-server-fetch` | `uvx mcp-server-fetch@2026.11.27` | 即時搜尋結果與競品頁面檢視 |
+| 瀏覽器檢查 | `chrome-devtools`／`chrome-devtools-mcp` | `npx -y chrome-devtools-mcp@1.14.0` | 渲染 DOM、Console、效能追蹤與 Lighthouse 驗收 |
+
+套件版本是刻意固定的；要升級時請先看過各套件的 changelog 再手動調整。
 
 Search Console 是找出「有實際數據支持的機會頁」與真實搜尋詞的必要條件。若缺少某項整合且使用者選擇暫時略過安裝，Agent 必須指出哪些分析因此無法完成；可以另外提供明確標記的局部原始碼檢查，但不能宣稱已找到數據支持的潛力頁、完成即時競品分析，或驗證實際渲染結果。
 
