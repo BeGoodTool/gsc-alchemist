@@ -1,17 +1,19 @@
 # MCP Setup & Google Search Console Key Guide
 
-This reference is used by [`SKILL.md`](../SKILL.md) during **Step 0 (First-run setup)** when one or more required MCP servers or Google Search Console credentials are missing.
+This reference is used by [`SKILL.md`](../SKILL.md) during **Step 0 (First-run setup)** when the **Core** Google Search Console integration is missing or unauthenticated, or when the user wants to enable **Optional enhancers** (`fetch` or `chrome-devtools`).
+
+> **Core vs. Optional Enhancers:** Only **Google Search Console (`mcp-search-console`)** is required to start the data-driven workflow (with a Manual Export fallback if API access is unavailable). **Web fetching (`mcp-server-fetch`)** and **Browser inspection (`chrome-devtools-mcp`)** are optional enhancers—in remote SSH, CI, or quick-start environments, you may skip `chrome-devtools-mcp` and still run Steps 1–5 with graceful degradation.
 
 ## 1. Prerequisites check
 
 Run these checks before installing or configuring MCP servers:
 
-- **Node.js & `npx`** (required for `chrome-devtools-mcp`):
+- **Node.js & `npx`** (used by [`scripts/gsc-calc.mjs`](../scripts/gsc-calc.mjs) and optional `chrome-devtools-mcp`):
   ```bash
   node -v
   npx -v
   ```
-- **`uv` / `uvx`** (required for `mcp-search-console` and `mcp-server-fetch`):
+- **`uv` / `uvx`** (required for `mcp-search-console` and optional `mcp-server-fetch`):
   ```bash
   uvx --version
   ```
@@ -27,21 +29,23 @@ Run these checks before installing or configuring MCP servers:
     curl -LsSf https://astral.sh/uv/install.sh | sh
     ```
   > ⚠️ **Windows PATH pitfall:** An IDE that was already open does not pick up the updated `PATH` after installing `uv`. Restarting only the MCP servers will fail with `ENOENT` / `uvx not found`. Either **fully quit and reopen the IDE**, or set `"command"` to the absolute path of `uvx.exe` (usually `C:\\Users\\<you>\\.local\\bin\\uvx.exe`; find it with `where.exe uvx` in a new terminal).
-- **Google Chrome** (required for `chrome-devtools-mcp` live browser inspection).
+- **Google Chrome** (only required if enabling the optional `chrome-devtools-mcp` browser enhancer).
 
 > Ask for the user's explicit confirmation before running package-manager installers or writing host configuration files.
 
 ### Pinned versions
 
-The templates below pin the versions verified with this skill (checked 2026-12-02):
+The templates below pin the versions verified with this skill (checked 2026-12-09):
 
-| Package | Pinned version | Runner syntax |
-|---|---|---|
-| `mcp-search-console` (PyPI) | `0.4.2` | `uvx mcp-search-console@0.4.2` |
-| `mcp-server-fetch` (PyPI) | `2026.11.27` | `uvx mcp-server-fetch@2026.11.27` |
-| `chrome-devtools-mcp` (npm) | `1.14.0` | `npx -y chrome-devtools-mcp@1.14.0` |
+| Role | Package | Pinned version | Runner syntax |
+|---|---|---|---|
+| **Core** | `mcp-search-console` (PyPI) | `0.4.2` | `uvx mcp-search-console@0.4.2` |
+| Optional enhancer | `mcp-server-fetch` (PyPI) | `2026.11.27` | `uvx mcp-server-fetch@2026.11.27` |
+| Optional enhancer | `chrome-devtools-mcp` (npm) | `1.14.0` | `npx -y chrome-devtools-mcp@1.14.0` |
 
 Avoid unpinned or `@latest` references: a compromised or breaking release would otherwise run automatically on the next MCP restart. To upgrade, review the package's changelog/release notes, update the version deliberately, and re-run the Section 4 verification.
+
+> **Version availability fallback:** If a specific OS, local cache, or corporate PyPI/npm mirror cannot resolve one of the pinned versions above, pin the latest stable minor/patch release available on that registry instead (after a quick check of its release notes) rather than blocking setup.
 
 ---
 
@@ -181,8 +185,8 @@ After writing the configuration:
 
 1. Ask the user to reload MCP servers (e.g., VS Code **MCP: List Servers → Restart**, or restart the agent session).
    - **Windows + `uv` installed during this setup:** a server reload is not enough. Ask the user to fully quit and reopen the IDE, or use the absolute `uvx.exe` path (see the PATH pitfall in Section 1).
-2. Verify each capability:
-   - **Search Console:** call `list_properties` (or equivalent) and confirm the target property appears.
-   - **Web fetching:** confirm the `fetch` tool (or the host's built-in web fetch) is available.
-   - **Browser inspection:** confirm `chrome-devtools` tools (such as `navigate_page`, `evaluate_script`, `lighthouse_audit`) are available.
+2. Verify each configured capability:
+   - **Search Console (Core):** call `list_properties` (or equivalent) and confirm the target property appears.
+   - **Web fetching (Optional enhancer):** confirm the `fetch` tool (or the host's built-in web fetch) is available if enabled.
+   - **Browser inspection (Optional enhancer):** confirm `chrome-devtools` tools (such as `navigate_page`, `evaluate_script`, `lighthouse_audit`) are available if enabled; if skipped, Steps 3–4 degrade gracefully to inspecting local source / built HTML output.
 3. Once verified, proceed to **Step 1** in [`SKILL.md`](../SKILL.md).
